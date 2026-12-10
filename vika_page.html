@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вика</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0a0710;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: #f5e9f0;
+  }
+
+  #bg {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(60,20,45,0.55), rgba(8,5,12,1) 70%);
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,200,230,0.9), transparent),
+      radial-gradient(1px 1px at 70% 20%, rgba(255,220,240,0.8), transparent),
+      radial-gradient(1.5px 1.5px at 40% 70%, rgba(255,180,220,0.85), transparent),
+      radial-gradient(1px 1px at 85% 60%, rgba(255,200,230,0.7), transparent),
+      radial-gradient(2px 2px at 10% 80%, rgba(255,150,200,0.6), transparent),
+      radial-gradient(1px 1px at 55% 45%, rgba(255,220,240,0.9), transparent),
+      radial-gradient(1.5px 1.5px at 90% 35%, rgba(255,190,225,0.7), transparent),
+      radial-gradient(1px 1px at 30% 50%, rgba(255,210,235,0.8), transparent);
+    background-repeat: repeat;
+    background-size: 100% 100%;
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+
+  .stars.layer2 {
+    background-image:
+      radial-gradient(1px 1px at 15% 15%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(1px 1px at 65% 85%, rgba(255,200,230,0.7), transparent),
+      radial-gradient(1.5px 1.5px at 45% 25%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(1px 1px at 80% 75%, rgba(255,255,255,0.75), transparent);
+    animation: twinkle 6s ease-in-out infinite alternate-reverse;
+  }
+
+  @keyframes twinkle {
+    0%   { opacity: 0.35; }
+    50%  { opacity: 0.9; }
+    100% { opacity: 0.45; }
+  }
+
+  .glow {
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(circle at 50% 60%, rgba(255,80,150,0.18), transparent 55%);
+    animation: pulse 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 0.4; transform: scale(1); }
+    50%     { opacity: 0.9; transform: scale(1.08); }
+  }
+
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .hidden { display: none !important; }
+
+  #screen1 { transition: none; }
+
+  #screen1 .title {
+    font-size: clamp(34px, 7vw, 72px);
+    font-weight: 400;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, #fff0f6, #ff9ec7, #fff0f6);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+    text-shadow: 0 0 30px rgba(255,120,180,0.35);
+    margin-bottom: 42px;
+  }
+
+  @keyframes shine {
+    to { background-position: 200% center; }
+  }
+
+  .btn {
+    cursor: pointer;
+    border: 1px solid rgba(255,150,200,0.6);
+    background: rgba(60,15,40,0.35);
+    color: #ffd7ea;
+    font-family: inherit;
+    font-size: clamp(16px, 2.4vw, 22px);
+    padding: 14px 40px;
+    border-radius: 40px;
+    letter-spacing: 1px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 0 22px rgba(255,100,170,0.25), inset 0 0 12px rgba(255,120,180,0.15);
+    transition: transform .25s, box-shadow .25s, background .25s;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 34px rgba(255,120,180,0.55), inset 0 0 16px rgba(255,140,190,0.25);
+    background: rgba(90,20,55,0.45);
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .fly-up {
+    animation: flyUp 1.2s ease-in forwards;
+  }
+  @keyframes flyUp {
+    to { transform: translateY(-140vh); opacity: 0; }
+  }
+
+  .fly-from-bottom {
+    animation: flyFromBottom 1.2s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  @keyframes flyFromBottom {
+    from { transform: translateY(140vh); opacity: 0; }
+    to   { transform: translateY(0);     opacity: 1; }
+  }
+
+  #screen2 .question {
+    font-size: clamp(24px, 4.5vw, 44px);
+    color: #ffe3f0;
+    text-shadow: 0 0 22px rgba(255,110,175,0.5);
+    margin-bottom: 34px;
+    letter-spacing: 1px;
+  }
+
+  .input-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+
+  input[type="text"] {
+    width: min(360px, 80vw);
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,150,200,0.5);
+    background: rgba(30,10,22,0.55);
+    color: #ffe3f0;
+    font-family: inherit;
+    font-size: 18px;
+    text-align: center;
+    outline: none;
+    transition: border .25s, box-shadow .25s;
+  }
+  input[type="text"]:focus {
+    border-color: rgba(255,140,190,0.9);
+    box-shadow: 0 0 18px rgba(255,110,175,0.45);
+  }
+
+  .error-msg {
+    position: absolute;
+    top: 16%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    color: #ff9ec7;
+    letter-spacing: .5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s;
+    white-space: nowrap;
+  }
+  .error-msg.show { opacity: 1; }
+
+  .shake {
+    animation: shake .45s;
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    15% { transform: translateX(-9px); }
+    30% { transform: translateX(9px); }
+    45% { transform: translateX(-7px); }
+    60% { transform: translateX(7px); }
+    75% { transform: translateX(-4px); }
+    90% { transform: translateX(4px); }
+  }
+
+  #screen3 .envelope-title {
+    font-size: clamp(24px, 4.5vw, 44px);
+    color: #ffe3f0;
+    text-shadow: 0 0 22px rgba(255,110,175,0.5);
+    margin-bottom: 30px;
+    letter-spacing: 1px;
+  }
+
+  .envelope {
+    width: min(240px, 60vw);
+    height: min(160px, 40vw);
+    position: relative;
+    cursor: pointer;
+    filter: drop-shadow(0 0 24px rgba(255,120,180,0.45));
+    transition: transform .3s;
+  }
+  .envelope:hover { transform: scale(1.05); }
+
+  .env-body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #3a1226, #240a18);
+    border: 1px solid rgba(255,150,200,0.6);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .env-body::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(135deg, transparent 49%, rgba(255,150,200,0.35) 50%, transparent 51%),
+      linear-gradient(-135deg, transparent 49%, rgba(255,150,200,0.35) 50%, transparent 51%);
+  }
+  .env-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 58%;
+    background: linear-gradient(160deg, #4a1830, #2c0d1e);
+    border-bottom: 1px solid rgba(255,150,200,0.5);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .8s ease;
+    z-index: 3;
+  }
+  .envelope.open .env-flap {
+    transform: rotateX(180deg);
+  }
+  .seal {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%,-50%);
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ff8fc0, #b3245c);
+    box-shadow: 0 0 16px rgba(255,90,150,0.8);
+    z-index: 4;
+    transition: opacity .4s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: #fff0f6;
+  }
+  .envelope.open .seal { opacity: 0; }
+
+  .hint {
+    margin-top: 26px;
+    font-size: clamp(15px, 2vw, 20px);
+    color: #ffb8d6;
+    letter-spacing: 1px;
+    animation: hintPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes hintPulse {
+    0%,100% { opacity: .55; }
+    50%     { opacity: 1; }
+  }
+
+  .fly-down {
+    animation: flyDown 1s ease-in forwards;
+  }
+  @keyframes flyDown {
+    to { transform: translateY(140vh); opacity: 0; }
+  }
+
+  #screen4 { perspective: 1400px; }
+
+  .letter {
+    width: min(560px, 88vw);
+    max-height: 78vh;
+    overflow-y: auto;
+    background: linear-gradient(170deg, #2a0f1e, #180711);
+    border: 1px solid rgba(255,150,200,0.55);
+    border-radius: 14px;
+    padding: 42px 34px;
+    box-shadow: 0 0 40px rgba(255,90,150,0.35), inset 0 0 30px rgba(255,120,180,0.08);
+    transform: rotateY(180deg);
+    opacity: 0;
+    transition: transform 1.4s cubic-bezier(.2,.8,.3,1), opacity 1.2s;
+  }
+  .letter.reveal {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+
+  .letter p {
+    font-size: clamp(17px, 2.4vw, 22px);
+    line-height: 1.75;
+    color: #ffeaf4;
+    text-shadow: 0 0 14px rgba(255,120,180,0.25);
+    white-space: pre-line;
+    text-align: center;
+  }
+  .letter .sign {
+    margin-top: 26px;
+    display: block;
+    text-align: right;
+    font-style: italic;
+    color: #ffb8d6;
+    font-size: clamp(16px, 2.2vw, 20px);
+  }
+
+  #nextBtn {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .8s;
+  }
+  #nextBtn.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #screen5 .final-title {
+    font-size: clamp(30px, 6vw, 64px);
+    background: linear-gradient(90deg, #fff0f6, #ff8fc0, #fff0f6);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 5s linear infinite;
+    text-shadow: 0 0 40px rgba(255,100,170,0.45);
+    margin-bottom: 44px;
+    letter-spacing: 2px;
+    opacity: 0;
+    transition: opacity 2.5s ease;
+  }
+  #screen5 .final-title.show { opacity: 1; }
+
+  #exitBtn {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 2s ease 1s;
+  }
+  #exitBtn.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .fade-black {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease;
+  }
+  .fade-black.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+</style>
+</head>
+<body>
+
+<div id="bg">
+  <div class="glow"></div>
+  <div class="stars"></div>
+  <div class="stars layer2"></div>
+</div>
+
+<div class="screen" id="screen1">
+  <h1 class="title">Привет, Вика!</h1>
+  <button class="btn" id="startBtn">получить письмо</button>
+</div>
+
+<div class="screen hidden" id="screen2">
+  <div class="error-msg" id="errorMsg">Ой! Походу, неправильно...</div>
+  <div class="question">Где мы познакомились?</div>
+  <div class="input-wrap">
+    <input type="text" id="answerInput" placeholder="введи ответ..." autocomplete="off">
+    <button class="btn" id="checkBtn">получить письмо</button>
+  </div>
+</div>
+
+<div class="screen hidden" id="screen3">
+  <div class="envelope-title">Вика, тебе письмо!</div>
+  <div class="envelope" id="envelope">
+    <div class="env-body"></div>
+    <div class="env-flap"></div>
+    <div class="seal">❤</div>
+  </div>
+  <div class="hint">Нажми на конверт!</div>
+</div>
+
+<div class="screen hidden" id="screen4">
+  <div class="letter" id="letter">
+    <p>Как бы ты далеко не была, я очень сильно тебя люблю и буду рад каждому твоему сообщению. Как бы не было тебе плохо, я всегда готов тебе помочь. Я тебя очень люблю.<span class="sign">Твой Рома</span></p>
+  </div>
+</div>
+
+<button class="btn" id="nextBtn">дальше</button>
+
+<div class="screen hidden" id="screen5">
+  <h1 class="final-title" id="finalTitle">Вика, я люблю тебя!</h1>
+  <button class="btn" id="exitBtn">выход</button>
+</div>
+
+<div class="fade-black" id="fadeBlack"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  const screen1 = $('screen1');
+  const screen2 = $('screen2');
+  const screen3 = $('screen3');
+  const screen4 = $('screen4');
+  const screen5 = $('screen5');
+
+  const startBtn   = $('startBtn');
+  const checkBtn   = $('checkBtn');
+  const answerInput= $('answerInput');
+  const errorMsg   = $('errorMsg');
+  const envelope   = $('envelope');
+  const letter     = $('letter');
+  const nextBtn    = $('nextBtn');
+  const exitBtn    = $('exitBtn');
+  const finalTitle = $('finalTitle');
+  const fadeBlack  = $('fadeBlack');
+
+  const CODE_WORD = 'дайвинчик';
+
+  startBtn.addEventListener('click', () => {
+    startBtn.classList.add('fly-up');
+    document.querySelector('#screen1 .title').classList.add('fly-up');
+
+    setTimeout(() => {
+      screen1.classList.add('hidden');
+      screen2.classList.remove('hidden');
+      screen2.classList.add('fly-from-bottom');
+      setTimeout(() => answerInput.focus(), 600);
+    }, 900);
+  });
+
+  function checkAnswer() {
+    const val = answerInput.value.trim().toLowerCase();
+    if (val === CODE_WORD) {
+      screen2.classList.add('fly-up');
+      setTimeout(() => {
+        screen2.classList.add('hidden');
+        screen3.classList.remove('hidden');
+        screen3.classList.add('fly-from-bottom');
+      }, 900);
+    } else {
+      answerInput.classList.remove('shake');
+      void answerInput.offsetWidth;
+      answerInput.classList.add('shake');
+
+      errorMsg.classList.add('show');
+      clearTimeout(errorMsg._t);
+      errorMsg._t = setTimeout(() => errorMsg.classList.remove('show'), 2600);
+    }
+  }
+
+  checkBtn.addEventListener('click', checkAnswer);
+  answerInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkAnswer();
+  });
+
+  let envelopeOpened = false;
+  envelope.addEventListener('click', () => {
+    if (envelopeOpened) return;
+    envelopeOpened = true;
+
+    envelope.classList.add('open');
+
+    setTimeout(() => {
+      screen3.querySelector('.envelope-title').classList.add('fly-down');
+      screen3.querySelector('.hint').classList.add('fly-down');
+      envelope.classList.add('fly-down');
+
+      setTimeout(() => {
+        screen3.classList.add('hidden');
+
+        screen4.classList.remove('hidden');
+        setTimeout(() => letter.classList.add('reveal'), 100);
+
+        setTimeout(() => nextBtn.classList.add('show'), 4000);
+      }, 900);
+    }, 800);
+  });
+
+  nextBtn.addEventListener('click', () => {
+    nextBtn.classList.remove('show');
+
+    fadeBlack.classList.add('on');
+
+    setTimeout(() => {
+      screen4.classList.add('hidden');
+      screen5.classList.remove('hidden');
+
+      setTimeout(() => finalTitle.classList.add('show'), 200);
+      setTimeout(() => exitBtn.classList.add('show'), 1200);
+
+      setTimeout(() => fadeBlack.classList.remove('on'), 400);
+    }, 1200);
+  });
+
+  exitBtn.addEventListener('click', () => {
+    document.body.style.transition = 'opacity .6s';
+    document.body.style.opacity = '0';
+
+    setTimeout(() => {
+      window.close();
+      document.body.innerHTML = '';
+      document.body.style.background = '#000';
+      document.body.style.opacity = '1';
+    }, 650);
+  });
+</script>
+</body>
+</html>
